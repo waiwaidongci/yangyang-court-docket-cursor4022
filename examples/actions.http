@@ -1,0 +1,22 @@
+@base = http://127.0.0.1:19404
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+POST {{base}}/v1/actions/record_hearing
+Content-Type: application/json
+
+{
+  "hearing_id": "H-20",
+  "court": "NORTH",
+  "room": "A",
+  "track": "claims",
+  "start_at": "2027-01-10T09:00:00Z",
+  "state": "scheduled",
+  "expected_revision": 0
+}

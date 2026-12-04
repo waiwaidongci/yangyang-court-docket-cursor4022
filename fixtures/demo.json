@@ -1,0 +1,274 @@
+[
+  {
+    "action": "record_hearing",
+    "data": {
+      "hearing_id": "H-20",
+      "court": "NORTH",
+      "room": "A",
+      "track": "claims",
+      "start_at": "2027-01-10T09:00:00Z",
+      "state": "scheduled",
+      "expected_revision": 0
+    },
+    "expect": {
+      "revision": 1
+    }
+  },
+  {
+    "action": "record_hearing",
+    "data": {
+      "hearing_id": "H-10",
+      "court": "NORTH",
+      "room": "A",
+      "track": "claims",
+      "start_at": "2027-01-10T09:00:00Z",
+      "state": "scheduled",
+      "expected_revision": 0
+    },
+    "expect": {
+      "revision": 1
+    }
+  },
+  {
+    "action": "record_hearing",
+    "data": {
+      "hearing_id": "H-30",
+      "court": "NORTH",
+      "room": "B",
+      "track": "claims",
+      "start_at": "2027-01-10T15:00:00Z",
+      "state": "scheduled",
+      "expected_revision": 0
+    },
+    "expect": {
+      "revision": 1
+    }
+  },
+  {
+    "action": "check_room_conflicts",
+    "data": {
+      "court": "NORTH",
+      "from_at": "2027-01-10T09:00:00Z",
+      "until_at": "2027-01-10T15:00:00Z"
+    },
+    "expect": {
+      "conflict_count": 1
+    }
+  },
+  {
+    "action": "publish_edition",
+    "data": {
+      "edition_id": "E-1"
+    },
+    "expect": {
+      "watermark": 3,
+      "published_count": 3
+    }
+  },
+  {
+    "action": "agenda_page",
+    "data": {
+      "limit": 1
+    },
+    "expect": {
+      "edition_id": "E-1",
+      "has_more": true
+    }
+  },
+  {
+    "action": "record_hearing",
+    "data": {
+      "hearing_id": "H-05",
+      "court": "NORTH",
+      "room": "C",
+      "track": "claims",
+      "start_at": "2027-01-10T09:00:00Z",
+      "state": "scheduled",
+      "expected_revision": 0
+    },
+    "expect": {
+      "revision": 1
+    }
+  },
+  {
+    "action": "record_hearing",
+    "data": {
+      "hearing_id": "H-30",
+      "court": "NORTH",
+      "room": "B",
+      "track": "claims",
+      "start_at": "2027-01-10T08:00:00Z",
+      "state": "scheduled",
+      "expected_revision": 1,
+      "reason": "Earlier slot opened."
+    },
+    "expect": {
+      "revision": 2
+    }
+  },
+  {
+    "action": "record_hearing",
+    "data": {
+      "hearing_id": "H-20",
+      "court": "NORTH",
+      "room": "A",
+      "track": "claims",
+      "start_at": "2027-01-10T09:00:00Z",
+      "state": "canceled",
+      "expected_revision": 1,
+      "reason": "Withdrawn."
+    },
+    "expect": {
+      "revision": 2
+    }
+  },
+  {
+    "action": "walk_agenda",
+    "data": {
+      "edition_id": "E-1",
+      "limit": 1
+    },
+    "expect": {
+      "hearing_count": 3,
+      "pages": [
+        [
+          "H-10"
+        ],
+        [
+          "H-20"
+        ],
+        [
+          "H-30"
+        ]
+      ]
+    }
+  },
+  {
+    "action": "publish_edition",
+    "data": {
+      "edition_id": "E-2",
+      "parent_id": "E-1"
+    },
+    "expect": {
+      "watermark": 6,
+      "published_count": 4
+    }
+  },
+  {
+    "action": "walk_agenda",
+    "data": {
+      "edition_id": "E-1",
+      "limit": 1
+    },
+    "expect": {
+      "edition_id": "E-1",
+      "pages": [
+        [
+          "H-10"
+        ],
+        [
+          "H-20"
+        ],
+        [
+          "H-30"
+        ]
+      ],
+      "complete": true
+    }
+  },
+  {
+    "action": "walk_agenda",
+    "data": {
+      "limit": 1
+    },
+    "expect": {
+      "edition_id": "E-2",
+      "pages": [
+        [
+          "H-30"
+        ],
+        [
+          "H-05"
+        ],
+        [
+          "H-10"
+        ]
+      ],
+      "duplicates": []
+    }
+  },
+  {
+    "action": "agenda_facets",
+    "data": {
+      "facets": [
+        "states"
+      ]
+    },
+    "expect": {
+      "matching_count": 3
+    }
+  },
+  {
+    "action": "edition_changes",
+    "data": {
+      "previous_id": "E-1",
+      "current_id": "E-2"
+    },
+    "expect": {
+      "changed_count": 3
+    }
+  },
+  {
+    "action": "public_notice",
+    "data": {
+      "edition_id": "E-1",
+      "hearing_id": "H-30"
+    },
+    "expect": {
+      "start_at": "2027-01-10T15:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "action": "public_notice",
+    "data": {
+      "hearing_id": "H-30"
+    },
+    "expect": {
+      "start_at": "2027-01-10T08:00:00Z",
+      "revision": 2
+    }
+  },
+  {
+    "action": "notice_position",
+    "data": {
+      "hearing_id": "H-20"
+    },
+    "expect": {
+      "position": null
+    }
+  },
+  {
+    "action": "notice_position",
+    "data": {
+      "hearing_id": "H-20",
+      "filters": {
+        "states": [
+          "canceled"
+        ]
+      }
+    },
+    "expect": {
+      "position": 1
+    }
+  },
+  {
+    "action": "publish_edition",
+    "data": {
+      "edition_id": "E-3",
+      "parent_id": "E-1"
+    },
+    "expect": {},
+    "error": 422
+  }
+]
