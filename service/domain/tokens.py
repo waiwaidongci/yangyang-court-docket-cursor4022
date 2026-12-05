@@ -14,7 +14,8 @@ TOKEN_CHARS = re.compile(r"[A-Za-z0-9_-]+\Z")
 DIGEST = re.compile(r"[a-f0-9]{64}\Z")
 MAX_TOKEN_BYTES = 1024
 TOKEN_VERSION = 1
-FIELDS = ("version", "edition_id", "digest", "limit", "start_at", "hearing_id")
+FIELDS = ("version", "edition_id", "digest", "limit", "start_at", "hearing_id",
+          "ruling_no", "seen")
 
 
 @dataclass(frozen=True)
@@ -24,6 +25,8 @@ class Cursor:
     limit: int
     start_at: str
     hearing_id: str
+    ruling_no: int = 0
+    seen: tuple = ()
 
     def claims(self):
         return {
@@ -33,6 +36,8 @@ class Cursor:
             "limit": self.limit,
             "start_at": self.start_at,
             "hearing_id": self.hearing_id,
+            "ruling_no": self.ruling_no,
+            "seen": list(self.seen),
         }
 
     @classmethod
@@ -50,7 +55,13 @@ class Cursor:
         start_at = docket.timestamp(claims["start_at"], "start_at")
         if start_at != claims["start_at"]:
             raise ValueError("Cursor timestamps must use canonical UTC.")
-        return cls(edition_id, digest, limit, start_at, hearing_id)
+        ruling_no = claims["ruling_no"]
+        if type(ruling_no) is not int or ruling_no < 0:
+            raise ValueError("Invalid cursor ruling version.")
+        seen = claims["seen"]
+        if not isinstance(seen, list) or any(not isinstance(item, str) for item in seen):
+            raise ValueError("Invalid cursor displayed set.")
+        return cls(edition_id, digest, limit, start_at, hearing_id, ruling_no, tuple(seen))
 
 
 def configure(db):
@@ -131,7 +142,7 @@ def resume(db, value, edition_id, filters, limit):
 
 
 def describe(db, value):
-    from . import editions
+    from . import editions, sessions
 
     marker = decode(db, value)
     edition = editions.load(db, marker.edition_id)
@@ -139,6 +150,7 @@ def describe(db, value):
     if notice["start_at"] != marker.start_at:
         raise ValueError("Cursor anchor is unavailable in its assigned edition.")
     current = editions.head(db)
+    ruling = sessions.current_ruling(db)
     return {
         "edition_id": marker.edition_id,
         "head": current["edition_id"],
@@ -146,4 +158,7 @@ def describe(db, value):
         "after_hearing": marker.hearing_id,
         "after_time": marker.start_at,
         "page_size": marker.limit,
+        "ruling_no": marker.ruling_no,
+        "current_ruling_no": ruling.ruling_no,
+        "ruling_changed": ruling.ruling_no != marker.ruling_no,
     }

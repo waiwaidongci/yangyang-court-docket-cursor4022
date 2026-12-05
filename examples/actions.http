@@ -20,3 +20,39 @@ Content-Type: application/json
   "state": "scheduled",
   "expected_revision": 0
 }
+
+###
+
+POST {{base}}/v1/actions/merge_sessions
+Content-Type: application/json
+
+{
+  "ruling_id": "M-1",
+  "groups": [
+    {
+      "session_id": "S-20270110-NORTH-A-0900",
+      "primary_id": "H-10",
+      "hearing_ids": ["H-10", "H-20"]
+    }
+  ]
+}
+
+###
+
+POST {{base}}/v1/actions/session_lookup
+Content-Type: application/json
+
+{
+  "hearing_id": "H-20"
+}
+
+###
+
+POST {{base}}/v1/actions/split_session
+Content-Type: application/json
+Idempotency-Key: split-session-1
+
+{
+  "ruling_id": "M-2",
+  "session_id": "S-20270110-NORTH-A-0900"
+}
